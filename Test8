@@ -1,0 +1,81 @@
+-- Omid Gay Hub – Working Self-Tase + Ragdoll + Teleport + Anti-Kick
+
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local hrp = character:WaitForChild("HumanoidRootPart")
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Anti-kick
+if not getconnections then
+    getconnections = function() return {} end
+end
+for _, con in pairs(getconnections(player.Idled)) do
+    con:Disable()
+end
+
+-- GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "OmidGayHub"
+screenGui.Parent = playerGui
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 250, 0, 150)
+mainFrame.Position = UDim2.new(0.5, -125, 0.5, -75)
+mainFrame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 25)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Text = "Omid Gay Hub"
+title.Parent = mainFrame
+
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0.8, 0, 0, 40)
+button.Position = UDim2.new(0.1, 0, 0.5, 0)
+button.BackgroundColor3 = Color3.fromRGB(100, 100, 255)
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.Text = "Taser Teleport"
+button.Parent = mainFrame
+
+-- Functions
+local function Ragdoll()
+    humanoid.PlatformStand = true
+    for _, part in pairs(character:GetChildren()) do
+        if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+            local bv = Instance.new("BodyVelocity")
+            bv.Velocity = Vector3.new(0,0,0)
+            bv.MaxForce = Vector3.new(1e5,1e5,1e5)
+            bv.Parent = part
+            game:GetService("Debris"):AddItem(bv,0.1)
+        end
+    end
+end
+
+local function TeleportToBase()
+    hrp.CFrame = CFrame.new(0,10,0) -- Replace with your base coordinates
+end
+
+local function SelfTase()
+    -- Apply strong upward force
+    local bv = Instance.new("BodyVelocity")
+    bv.Velocity = Vector3.new(0,250,0) -- stronger upward
+    bv.MaxForce = Vector3.new(1e6,1e6,1e6)
+    bv.Parent = hrp
+    game:GetService("Debris"):AddItem(bv,0.5)
+end
+
+-- Button click
+button.MouseButton1Click:Connect(function()
+    SelfTase()
+    wait(0.1) -- short delay to let tase apply
+    Ragdoll()
+    wait(0.2)
+    TeleportToBase()
+    print("Taser Teleport executed successfully!")
+end)
